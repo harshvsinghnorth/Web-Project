@@ -1,0 +1,5 @@
+# This ignores all 10,000+ files in your node_modules
+node_modules/
+
+# This ignores your secret password file
+.env

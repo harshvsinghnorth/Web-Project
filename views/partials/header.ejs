@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Jan Manch</title>
+
+    <!-- All CSS links -->
+    <link rel="stylesheet" href="/styles/home.css">
+    <link rel="stylesheet" href="/styles/about.css">
+    <link rel="stylesheet" href="/styles/my-requests.css">
+    <link rel="stylesheet" href="/styles/register.css">
+    <link rel="stylesheet" href="/styles/submit-complaint.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+    <div class="container nav-container">
+        <a href="/" class="logo">
+            <img src="Images/Emblem_of_India_(Tiraṅgā).svg" alt="Emblem" class="logo-emblem">
+            <div class="logo-text">
+                <strong>Jan Manch</strong>
+                <span>Citizen Grievance Portal</span>
+            </div>
+        </a>
+        <nav>
+            <ul>
+                <li><a href="/about">About</a></li>
+                <li><a href="https://docs.google.com/forms/d/e/1FAIpQLSc920z45Rh-S6haivQQPmZ2O1ixyDIYy-bbc88XA7qm8KVkXQ/viewform?usp=header">Contact us</a></li>
+            </ul>
+        </nav>
+
+        <% if (user) { %>
+            <!-- If user exists, show the LOGGED-IN header -->
+            <div class="header-actions">
+                <a href="/my-requests" class="btn btn-secondary">My Requests</a>
+
+                <!--
+                    --- THIS IS THE NEW DROPDOWN ---
+                -->
+                <div class="profile-menu-container">
+                    <!-- 1. The Toggle Button -->
+                    <button class="profile-menu-button" id="profile-menu-button">
+                        <img src="/Images/boy.png" alt="My Account" class="user-profile-icon-img">
+                    </button>
+
+                    <!-- 2. The Hidden Dropdown -->
+                    <div class="profile-dropdown" id="profile-menu">
+                        <div class="profile-dropdown-header">
+                            <!-- We use the user's name from the server! -->
+                            <strong><%= user.fullname %></strong>
+                            <span><%= user.email %></span>
+                        </div>
+                        <a href="#" class="profile-dropdown-link">Account Settings</a>
+                        <!-- This is the real logout link -->
+                        <a href="/logout" class="profile-dropdown-link logout-link">Logout</a>
+                    </div>
+                </div>
+                <!-- --- END OF NEW DROPDOWN --- -->
+
+            </div>
+        <% } else { %>
+            <!-- Otherwise, show the LOGGED-OUT header -->
+            <div class="header-actions">
+                <a href="/login" class="btn btn-secondary">Login</a>
+                <a href="/register" class="btn btn-primary">Register</a>
+            </div>
+        <% } %>
+
+    </div>
+</header>

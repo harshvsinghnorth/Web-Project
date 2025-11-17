@@ -1,0 +1,63 @@
+<footer>
+    <div class="container">
+        <p>&copy; 2025 Jan Manch Project. All rights reserved.</p>
+        <p><a href="#">Terms & Conditions</a></p>
+    </div>
+</footer>
+
+<!--
+    --- NEW SCRIPT for the dropdown toggle ---
+-->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const menuButton = document.getElementById('profile-menu-button');
+        const menu = document.getElementById('profile-menu');
+
+        if (menuButton) {
+            // 1. Toggle the menu when the button is clicked
+            menuButton.addEventListener('click', (e) => {
+                // Stop the "click outside" code from firing
+                e.stopPropagation();
+                menu.classList.toggle('show');
+            });
+        }
+
+        // 2. Click-outside-to-close
+        window.addEventListener('click', (e) => {
+            if (menu && menu.classList.contains('show') && !menu.contains(e.target)) {
+                menu.classList.remove('show');
+            }
+        });
+    });
+</script>
+
+<!--
+    --- This script is the SAME as before ---
+    It still handles the actual logout action
+-->
+<script>
+    // Find the logout link (which is now inside the dropdown)
+    const logoutLink = document.querySelector('a[href="/logout"]');
+
+    if (logoutLink) {
+        logoutLink.addEventListener('click', async (e) => {
+            e.preventDefault(); // Stop the link from navigating
+
+            try {
+                // Call our logout API route
+                await fetch('/api/auth/logout', {
+                    method: 'POST'
+                });
+
+                // After the server clears the cookie, redirect to login
+                window.location.href = '/login';
+
+            } catch (error) {
+                console.error('Logout failed', error);
+                window.location.href = '/login'; // Just redirect anyway
+            }
+        });
+    }
+</script>
+</body>
+</html>

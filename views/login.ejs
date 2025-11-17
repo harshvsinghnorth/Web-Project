@@ -1,0 +1,61 @@
+<%- include('partials/header', { user: user, title: 'Login' }) %>
+
+<main class="form-page-main">
+    <div class="form-container">
+        <h1>Login to Your Account</h1>
+        <p id="error-message" style="color: red; display: none; text-align: center;"></p>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password *</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full-width">Login</button>
+        </form>
+        <p class="form-footer-text">
+            Don't have an account? <a href="/register">Register here</a>
+        </p>
+    </div>
+</main>
+
+<!-- This script is simple: it just sends the form data -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const loginForm = document.getElementById("login-form");
+        const errorMessage = document.getElementById("error-message");
+
+        loginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            try {
+                // We POST to the API route
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Success! The server set the cookie. Just redirect.
+                    window.location.href = "/";
+                } else {
+                    errorMessage.textContent = data.message;
+                    errorMessage.style.display = "block";
+                }
+            } catch (error) {
+                errorMessage.textContent = "Server error. Please try again later.";
+                errorMessage.style.display = "block";
+            }
+        });
+    });
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,185 @@
+<%- include('partials/header', { user: user, title: 'My Requests' }) %>
+
+<main class="requests-page-main">
+    <div class="container">
+        <h1>My Requests</h1>
+
+        <!--
+            --- 1. THE FILTER HTML ---
+        -->
+        <div class="filter-container">
+            <label for="status-filter">Filter by Status:</label>
+            <select id="status-filter">
+                <option value="all">Show All</option>
+                <option value="pending-review">Pending Review</option>
+                <option value="in-progress">In Progress</option>
+                <option value="resolved">Resolved</option>
+            </select>
+        </div>
+        <!-- --- END OF FILTER HTML --- -->
+
+
+        <div class="requests-list" id="requests-list-container">
+
+            <!--
+                --- 2. THE EJS LOOP (NOW "BULLETPROOF") ---
+                This code will not crash, even if data is missing.
+            -->
+            <% if (complaints && complaints.length > 0) { %>
+                <% complaints.forEach(complaint => { %>
+
+                    <%
+                        // --- SAFE DATA HANDLING ---
+                        // We set defaults for any "null" or "undefined" data.
+                        const status = complaint.status || 'Pending Review';
+                        const statusClass = status.toLowerCase().replace(/ /g, '-');
+
+                        // Check if category is populated
+                        const categoryTitle = (complaint.category && complaint.category.title) ? complaint.category.title : 'Unknown Category';
+
+                        // Check if user is populated
+                        const userName = (complaint.user && complaint.user.fullname) ? complaint.user.fullname : 'Unknown User';
+
+                        // Check if date exists
+                        const dateString = complaint.createdAt ?
+                                new Date(complaint.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) :
+                                'Unknown Date';
+                    %>
+
+                    <!-- We add the 'data-status' and 'data-id' for our scripts -->
+                    <div class="request-card"
+                         data-status="<%= statusClass %>"
+                         data-id="<%= complaint._id %>"
+                    >
+                        <div class="request-info">
+                            <!-- Use our new "safe" variables -->
+                            <h3 class="request-category"><%= categoryTitle %></h3>
+                            <span class="request-id">#<%= complaint._id.toString().slice(-6) %></span>
+                            <span class="request-date">Submitted: <%= dateString %></span>
+                            <span class="request-date">By: <%= userName %></span>
+                        </div>
+                        <div class="request-status">
+                            <span class="status-badge status-<%= statusClass %>"><%= status %></span>
+
+                            <!-- --- 3. CRUD BUTTONS --- -->
+
+                            <!-- Show "Resolve" button only if it's "Pending" -->
+                            <% if (status === 'Pending Review') { %>
+                                <button class="btn btn-secondary btn-update-status" data-id="<%= complaint._id %>">
+                                    Mark as Resolved
+                                </button>
+                            <% } %>
+
+                            <button class="btn btn-danger btn-delete" data-id="<%= complaint._id %>">
+                                Delete
+                            </button>
+                            <!-- --- END OF BUTTONS --- -->
+                        </div>
+                    </div>
+                <% }); %>
+
+            <% } else { %>
+                <!-- This is the "Empty State" -->
+                <div class="empty-state">
+                    <h2>No Requests Found</h2>
+                    <p>You haven't submitted any complaints yet. Get started by submitting one now.</p>
+                    <a href="/submit-complaint" class="btn btn-primary">Submit a Complaint</a>
+                </div>
+            <% } %>
+
+        </div>
+    </div>
+</main>
+
+<!--
+    --- 4. (OPTIONAL) INLINE STYLE FOR DELETE BUTTON ---
+    This is easier than finding the my-requests.css file
+-->
+<style>
+    .btn-danger {
+        background-color: #fbebee;
+        color: #e74c3c;
+    }
+    .btn-danger:hover {
+        background-color: #f8d7da;
+    }
+</style>
+
+<!--
+    --- 5. FULL CLIENT-SIDE SCRIPT FOR FILTER & CRUD ---
+-->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const listContainer = document.getElementById('requests-list-container');
+        const filter = document.getElementById('status-filter');
+
+        // --- 1. FILTER LOGIC ---
+        // This query finds all cards *that were rendered by the server*
+        const allCards = listContainer.querySelectorAll('.request-card');
+
+        filter.addEventListener('change', (e) => {
+            const selectedStatus = e.target.value;
+            allCards.forEach(card => {
+                const cardStatus = card.getAttribute('data-status');
+                if (selectedStatus === 'all' || cardStatus === selectedStatus) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        });
+
+        // --- 2. CRUD LOGIC (using Event Delegation) ---
+        // We listen for clicks on the whole list container
+        listContainer.addEventListener('click', async (e) => {
+
+            // --- DELETE LOGIC ---
+            // e.target is the button we clicked
+            if (e.target.classList.contains('btn-delete')) {
+                const card = e.target.closest('.request-card');
+                const complaintId = card.getAttribute('data-id');
+
+                if (confirm('Are you sure you want to delete this complaint?')) {
+                    try {
+                        const response = await fetch(`/api/complaints/${complaintId}`, {
+                            method: 'DELETE'
+                        });
+                        const result = await response.json();
+
+                        if (result.success) {
+                            card.remove(); // Remove the card from the page
+                        } else {
+                            alert(`Error: ${result.message}`);
+                        }
+                    } catch (error) {
+                        alert('A network error occurred.');
+                    }
+                }
+            }
+
+            // --- UPDATE LOGIC ---
+            if (e.target.classList.contains('btn-update-status')) {
+                const card = e.target.closest('.request-card');
+                const complaintId = card.getAttribute('data-id');
+
+                try {
+                    const response = await fetch(`/api/complaints/${complaintId}`, {
+                        method: 'PUT'
+                    });
+                    const result = await response.json();
+
+                    if (result.success) {
+                        // The easiest way to see the change is to just reload the page
+                        window.location.reload();
+                    } else {
+                        alert(`Error: ${result.message}`);
+                    }
+                } catch (error) {
+                    alert('A network error occurred.');
+                }
+            }
+        });
+    });
+</script>
+
+<%- include('partials/footer') %>

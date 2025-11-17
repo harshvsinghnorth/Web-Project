@@ -1,0 +1,73 @@
+<%- include('partials/header', { user: user, title: 'Submit Complaint' }) %>
+
+<main class="form-page-main">
+    <div class="complaint-form-container">
+        <h1>Report a New Issue</h1>
+        <p>Please provide the details below. Fields marked with * are required.</p>
+
+        <form id="complaint-form">
+            <div class="form-group">
+                <label for="category">Category of Complaint *</label>
+                <select id="category" name="category" required>
+                    <option value="" disabled selected>Choose a category...</option>
+                    <!-- EJS loop to build the dropdown from server data -->
+                    <% categories.forEach(category => { %>
+                        <option value="<%= category._id %>"><%= category.title %></option>
+                    <% }); %>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="address">Full Address / Landmark *</label>
+                <textarea id="address" name="address" rows="3" placeholder="e.g., Near Post Office, Main Market, Ward No. 5" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="description">Describe the Issue *</label>
+                <textarea id="description" name="description" rows="5" placeholder="Please provide as much detail as possible..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full-width">Submit Complaint</button>
+        </form>
+    </div>
+</main>
+
+<!-- This script POSTs the form data -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const complaintForm = document.getElementById("complaint-form");
+
+        complaintForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const complaintData = {
+                categoryId: document.getElementById("category").value,
+                address: document.getElementById("address").value,
+                description: document.getElementById("description").value
+            };
+
+            try {
+                // We POST to the API route.
+                // We don't need to send a token! The browser's cookie
+                // is sent automatically by the browser.
+                const response = await fetch('/api/complaints', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(complaintData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Success! Redirect to the my-requests page
+                    window.location.href = "/my-requests";
+                } else {
+                    console.error("Server error:", result.message);
+                }
+            } catch (error) {
+                console.error("Fetch error:", error);
+            }
+        });
+    });
+</script>
+
+<%- include('partials/footer') %>

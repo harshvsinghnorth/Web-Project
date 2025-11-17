@@ -1,0 +1,35 @@
+<%- include('partials/header', { user: user, title: 'About Us' }) %>
+
+<main>
+    <!-- Hero Section -->
+    <section class="about-hero">
+        <div class="container">
+            <h1>About Jan Manch</h1>
+            <p class="subtitle">Empowering Citizens. Improving Communities.</p>
+        </div>
+    </section>
+
+    <!-- Main Content Section -->
+    <section class="about-content">
+        <div class="container content-grid">
+            <div class="content-text">
+                <h2>Our Mission</h2>
+                <!-- We inject the text from the server -->
+                <p id="mission-text"><%- aboutData ? aboutData.mission : 'Loading...' %></p>
+
+                <h2>Our Story</h2>
+                <p id="story-text"><%- aboutData ? aboutData.story : 'Loading...' %></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <h2>Join Us in Building a Better Community</h2>
+            <a href="/submit-complaint" class="btn btn-primary">Report an Issue Now</a>
+        </div>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

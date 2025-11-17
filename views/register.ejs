@@ -1,0 +1,66 @@
+<%- include('partials/header', { user: user, title: 'Register' }) %>
+
+<main class="form-page-main">
+    <div class="form-container">
+        <h1>Create Your Account</h1>
+        <p id="error-message" style="color: red; display: none; text-align: center;"></p>
+
+        <form id="register-form">
+            <div class="form-group">
+                <label for="fullname">Full Name *</label>
+                <input type="text" id="fullname" name="fullname" placeholder="Enter your full name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password *</label>
+                <input type="password" id="password" name="password" placeholder="Create a strong password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full-width">Register</button>
+        </form>
+        <p class="form-footer-text">
+            Already have an account? <a href="/login">Login here</a>
+        </p>
+    </div>
+</main>
+
+<!-- This script just sends the form data -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const registerForm = document.getElementById("register-form");
+        const errorMessage = document.getElementById("error-message");
+
+        registerForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const fullname = document.getElementById("fullname").value;
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            try {
+                // We POST to the API route
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fullname, email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Success! Redirect to the login page
+                    window.location.href = "/login";
+                } else {
+                    errorMessage.textContent = data.message;
+                    errorMessage.style.display = "block";
+                }
+            } catch (error) {
+                errorMessage.textContent = "Server error. Please try again later.";
+                errorMessage.style.display = "block";
+            }
+        });
+    });
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,63 @@
+<%- include('partials/header', { user: user, title: 'Home' }) %>
+
+<main>
+    <!-- Hero Section -->
+    <section id="hero-container">
+        <!-- Corrected Image Path -->
+        <img src="/Images/main.jpg" alt="City road background" class="hero-background-image">
+        <div class="hero-overlay"></div>
+        <div class="container hero-content">
+            <h1>Resolve Your Community Issues</h1>
+            <p>Report power cuts, garbage, water leaks, and road issues easily.</p>
+            <a href="/submit-complaint" class="btn btn-submit">Submit a New Complaint</a>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories">
+        <div class="container">
+            <!--
+                This is Server-Side Rendering (SSR)!
+                We loop over the 'categories' variable passed from the controller.
+                This REPLACES your old fetch() script.
+            -->
+            <div class="category-grid" id="category-grid-container">
+                <% if (categories && categories.length > 0) { %>
+                    <% categories.forEach(category => { %>
+                        <div class="category-card">
+                            <!-- Path comes from the DB (which we seeded correctly) -->
+                            <img src="<%= category.icon %>" alt="<%= category.title %> Icon">
+                            <h3><%= category.title %></h3>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <p>Error loading categories.</p>
+                <% } %>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works">
+        <div class="container">
+            <h2>How It Works</h2>
+            <div class="steps-container">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <p>Submit your complaint in a category.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <p>Track the status with your request ID.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <p>Get notified upon resolution.</p>
+                </div>
+            </div>
+            <a href="/my-requests" class="btn btn-secondary">My Requests</a>
+        </div>
+    </section>
+</main>
+
+<%- include('partials/footer') %>
